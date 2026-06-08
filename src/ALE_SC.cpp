@@ -643,10 +643,11 @@ public:
         PLAYERHOOK_ON_CAN_UPDATE_SKILL,
         PLAYERHOOK_ON_BEFORE_UPDATE_SKILL,
         PLAYERHOOK_ON_UPDATE_SKILL,
-        PLAYERHOOK_CAN_RESURRECT
+        PLAYERHOOK_CAN_RESURRECT,
+        PLAYERHOOK_ON_PLAYER_RELEASED_GHOST
     }) { }
 
-    void OnPlayerResurrect(Player* player, float /*restore_percent*/, bool /*applySickness*/) override
+    void OnPlayerResurrect(Player* player, float /*restore_percent*/, bool& /*applySickness*/) override
     {
         sALE->OnResurrect(player);
     }
@@ -955,10 +956,15 @@ public:
     {
         sALE->OnPlayerUpdateSkill(player, skill_id, value, max, step, new_value);
     }
-    
+
     bool OnPlayerCanResurrect(Player* player) override
     {
         return sALE->CanPlayerResurrect(player);
+    }
+
+    void OnPlayerReleasedGhost(Player* player) override
+    {
+        sALE->OnPlayerReleasedGhost(player);
     }
 };
 
@@ -970,7 +976,7 @@ public:
         SERVERHOOK_CAN_PACKET_RECEIVE
     }) { }
 
-    bool CanPacketSend(WorldSession* session, WorldPacket& packet) override
+    bool CanPacketSend(WorldSession* session, WorldPacket const& packet) override
     {
         if (!sALE->OnPacketSend(session, packet))
             return false;
@@ -978,7 +984,7 @@ public:
         return true;
     }
 
-    bool CanPacketReceive(WorldSession* session, WorldPacket& packet) override
+    bool CanPacketReceive(WorldSession* session, WorldPacket const& packet) override
     {
         if (!sALE->OnPacketReceive(session, packet))
             return false;
